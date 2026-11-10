@@ -1,0 +1,22 @@
+# Config
+python-dotenv
+
+# Database
+psycopg[binary]
+pgvector
+
+# Retrieval (local models: multilingual-e5-base, bge-reranker-v2-m3)
+sentence-transformers
+rank_bm25
+
+# Generation
+anthropic
+
+# Evaluation and experiment tracking
+ragas
+mlflow
+
+# Serving
+fastapi
+uvicorn
+streamlit

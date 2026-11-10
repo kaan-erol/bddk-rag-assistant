@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Data and models (not committed)
+data/raw/
+models/
+mlruns/
+mlartifacts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
