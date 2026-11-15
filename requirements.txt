@@ -1,6 +1,9 @@
 # Config
 python-dotenv
 
+# PDF text extraction (AGPL-3.0; chosen after comparing with pdfplumber)
+pymupdf
+
 # Database
 psycopg[binary]
 pgvector

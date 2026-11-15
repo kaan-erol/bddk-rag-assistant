@@ -3,6 +3,7 @@
 
 # Data and models (not committed)
 data/raw/
+data/extract_compare/
 models/
 mlruns/
 mlartifacts/
