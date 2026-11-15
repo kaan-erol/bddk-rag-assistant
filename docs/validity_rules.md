@@ -50,6 +50,12 @@ Also:
    *Why:* consistent and defensible; the test set is written under the same assumption.
 7. **Consolidated texts are current.** The law and the regulations are consolidated versions; amendment tags inside them do not make an article superseded.
 8. **A Board Decision does not supersede the regulation article it is based on.** E.g. the card regulation MADDE 22 lets the Board set the minimum payment; the decisions that set it and the article itself are all `in_force`.
+9. **One-off restructuring campaigns without a deadline are `expired`.** If a restructuring provision gives no application period but covers only debts that existed on a past date (e.g. 10972 credit card part, card regulation GEÇİCİ 2), it is treated as ended.
+   *Why:* it can no longer apply to anyone who did not qualify on that date; treating it as `in_force` would let the assistant offer a 2016 or 2024 campaign as current.
+10. **A chunk is `superseded` only if every provision in it is explicitly replaced.** A provision that no later decision mentions keeps the chunk `partially_superseded` (e.g. 10222: minimum payment and general maturity are replaced, the restructuring rule for older loans is not).
+    *Why:* follows rule 6 (closed world); we do not guess that a provision lapsed.
+11. **Mixed dates inside one chunk: the latest date is the chunk's `effective_date`.** The other dates go into `validity_notes` (e.g. card regulation MADDE 27/A, credit regulation MADDE 9 part 2).
+    *Why:* from that date on, everything in the chunk is in force; the field cannot hold several dates.
 
 ## Where the data lives
 
