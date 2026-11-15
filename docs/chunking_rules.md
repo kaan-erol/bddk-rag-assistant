@@ -29,9 +29,15 @@ Measured on the 25 documents in `data/sources.md`, using pymupdf text:
 
 ## Chunk text
 
-4. **A header is added to the start of every chunk:** document title – article number – article heading.
-   Example: `Banka Kartları ve Kredi Kartları Hakkında Yönetmelik – MADDE 22 – Asgari ödeme`
-   *Why:* a split part or a short paragraph does not say which document it comes from. The header gives this context to both BM25 and the embedding. The same values are also stored as metadata.
+4. **A header is added to the start of every chunk.**
+   - Laws and regulations: document title – article number – article heading.
+     Example: `Banka Kartları ve Kredi Kartları Hakkında Yönetmelik – MADDE 22 – Kredi kartı limiti ve asgari tutar`
+     Amendment tags and endnote references (e.g. `(Değişik başlık:RG-28/3/2020-31082)`, `(5)`) are removed from the heading in the header and in `article_heading`. They stay in the article text (rule 6).
+   - Board Decisions: official title from the BDDK list page – decision number – decision date.
+     Example: `Kredi Kartı Borçlarının ve İhtiyaç Kredilerinin Yeniden Yapılandırılması Hk. Kurul Kararı – Karar Sayısı: 11366 – Karar Tarihi: 29.01.2026`
+     The PDFs do not contain a title, so the official titles are kept in the Board Decision table in `data/sources.md`, and the chunker reads them from there.
+   - Split parts get `(part/total)` at the end, e.g. `(2/3)`.
+   *Why:* a split part or a short paragraph does not say which document it comes from. The header gives this context to both BM25 and the embedding. A decision number alone says nothing about the topic; the official title does. Amendment tags in the header are noise that is repeated in every part. The same values are also stored as metadata.
 5. **Removed from the text:**
    - **Board Decision boilerplate:** the opening sentence (`Kurulun ... yazı ve eklerinin incelenmesi sonucunda;`, which includes internal correspondence numbers) and the closing item (`Bu Kararın Kuruluş Birliklerine duyurulmasına ... yayımlanmasına`, `karar verilmiştir`). The closing item may be numbered (`3-`, `C-`).
      The legal basis (`... Yönetmeliğin 22 nci maddesinin yedinci fıkrası uyarınca`) is **not** boilerplate and stays in the text: it links the decision to a regulation article.
@@ -56,7 +62,11 @@ Measured on the 25 documents in `data/sources.md`, using pymupdf text:
 ## Technical notes (not decisions)
 
 - An article heading (e.g. `Amaç ve kapsam`) appears on the line **above** `MADDE X`, so it belongs to the next article.
+- A section title can span two lines. Section titles capitalize every word (`Kredi Komitesi`); article headings do not (`Kredi açma yetkisinin devri`). This is how the two are told apart.
+- A line that opens a parenthesis without closing it is joined with the next line, so a wrapped heading like `... (Değişik başlık:` + `28868)(5)` stays in one piece.
 - Article numbers can have a letter suffix: `MADDE 26/A`.
+- End matter is cut before parsing: in the card regulation everything after the `__________` line (endnotes with amendment effective dates, the Official Gazette table and the forms Ek-1 to Ek-4), in the law the table of amending laws, and in the credit regulation the `Ekleri için tıklayınız` page. The endnotes and tables contain dates that may be useful in the validity step; they are still in the raw PDFs.
+- Transitional articles have no heading in the PDFs, so their `article_heading` is empty.
 
 ## Out of scope for the chunker
 
