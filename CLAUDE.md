@@ -10,11 +10,11 @@ A regulation-aware RAG assistant over Turkish banking regulations (BDDK). What m
 
 - Article-level chunking (`MADDE X` boundaries) and article-level citations
 - Document metadata (type, article number, publication date, status: in force / repealed) used to resolve conflicts between old and new provisions
-- A hand-annotated test set split by question type, with results reported per type
+- A manually verified test set split by question type, with results reported per type
 
 Target CV line (numbers filled in at the end):
 
-> Turkish Banking Regulation RAG Assistant – Built a regulation-aware RAG system over BDDK legislation with article-level chunking and validity-date filtering; improved recall@1 from X to Y and MRR from A to B via hybrid search and cross-encoder reranking on a hand-annotated test set, evaluated answer faithfulness with RAGAS, and served it with FastAPI and Docker.
+> Turkish Banking Regulation RAG Assistant – Built a regulation-aware RAG system over BDDK legislation with article-level chunking and validity-date filtering; improved recall@1 from X to Y and MRR from A to B via hybrid search and cross-encoder reranking on a manually verified test set, evaluated answer faithfulness with RAGAS, and served it with FastAPI and Docker.
 
 **Current phase: 2 – Test set**
 (I update this line myself. Don't move to a later phase unless I ask.)
@@ -48,11 +48,33 @@ You write most of the code. I read it, understand it and make small changes. I d
    - D. Validity (old vs new provision conflicts)
    - E. Unanswerable (no answer in the corpus)
 
-   You draft questions; **I find the answer, the article number and write the full-sentence reference answer.** Never fill in answers or article numbers for me. Freeze the set before experiments and split it into dev (~70%) and test (~30%). Tune on dev only; report final numbers on test.
+   You draft the questions. Answers follow a **draft-and-verify** workflow (see "Test set annotation" below): you draft each answer with a verbatim quote from the source, and I verify every one. Freeze the set before experiments and split it into dev (~70%) and test (~30%). Tune on dev only; report final numbers on test.
 3. **Retrieval experiments:** One change at a time, each logged to MLflow: fixed-size chunking baseline → article chunking → hybrid (BM25 + embeddings, RRF) → reranker → validity filtering. Metrics: recall@1, MRR, latency per query, all broken down by question type.
 4. **Generation:** Grounded prompt (answer only from sources, cite article numbers, no advice that isn't in the sources, prefer the most recent provision, say so when there is no answer). Measure faithfulness (RAGAS, averaged over 2–3 runs), correct refusal rate on type E, correct provision rate on type D.
 5. **Serving:** FastAPI `/ask` endpoint returning answer, source articles and latency; Docker Compose (app + pgvector); a simple Streamlit UI. Rerank only the top ~20 candidates and measure the quality/latency trade-off.
 6. **Report and README:** Problem, architecture, results per question type, error analysis of 5–10 failed questions, limitations, future work.
+
+## Test set annotation
+
+Reference answers are drafted by you and verified by me. Every answer must pass my review before it counts.
+
+**Your draft, for each question:**
+- `reference_answer`: a full Turkish sentence that answers the question
+- `doc_id` and `article_no`: where the answer comes from
+- `evidence_quote`: the exact sentence(s) from the source text the answer is based on, copied **verbatim**. Never paraphrase or merge sentences in this field.
+- For type E (unanswerable): no answer or quote; write a short note on why the corpus does not contain the answer.
+- For type D (validity): quote both the old and the new provision and state which one is in force and why (dates).
+- If you are not confident, set `draft_confidence: low` and say why. Don't guess silently.
+- `status: draft` (only I change it to `verified`, `fixed` or `rejected`).
+
+**Automatic check:** `eval/check_quotes.py` verifies that every `evidence_quote` appears in the cited document (after normalizing whitespace). Run it after each batch of drafts and fix any failed quote before showing the batch to me.
+
+**My review:**
+- I review in batches of about 10 questions. Show me each one as: question, type, your answer, the quote, the article number.
+- I mark each one `verified`, `fixed` (I correct it) or `rejected`. Record my decision exactly; never mark anything as verified yourself.
+- Priority: the **test split** and **types D and E** get my careful review first.
+
+The CV and README describe this as a **"manually verified test set"**, not "hand-annotated".
 
 ## Stack
 
