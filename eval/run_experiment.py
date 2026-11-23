@@ -1,7 +1,7 @@
 """Run one retrieval experiment end to end and log it to MLflow.
 
 Steps:
-1. Index the chunk file (embed every chunk and store it in pgvector).
+1. Index the chunk file: embeddings in pgvector (dense), a BM25 index in memory (bm25), or both (hybrid).
 2. Ask all questions in eval/testset.csv and time each retrieval call.
 3. Write the run file eval/runs/<name>.jsonl (format: eval/evaluate.py).
 4. Score the chosen split with eval/evaluate.py (docs/eval_rules.md).
@@ -11,6 +11,7 @@ Tune on dev only; use --split test once, for the final numbers.
 
 Usage (from the repo root):
     python -m eval.run_experiment --name baseline_fixed --chunks data/processed/chunks_fixed.jsonl
+    python -m eval.run_experiment --name article_hybrid --chunks data/processed/chunks.jsonl --retriever hybrid
 """
 
 import argparse
@@ -22,7 +23,7 @@ from pathlib import Path
 import mlflow
 
 from eval.evaluate import METRICS, SCORED_TYPES, evaluate, load_chunk_articles, print_summary, write_per_question
-from src import dense
+from src import bm25, dense, hybrid
 from src.db import connect
 
 TESTSET_PATH = Path("eval/testset.csv")
@@ -46,33 +47,57 @@ def metric_name(metric, group):
     return f"{metric.replace('@', '_at_')}_{group}"
 
 
+def build_retriever(retriever, name, chunks):
+    """Index the chunks and return retrieve(question) -> ranked chunk ids, plus the MLflow params."""
+    params = {"retriever": retriever, "top_k": TOP_K}
+    if retriever in ("dense", "hybrid"):
+        model = dense.load_model()
+        conn = connect()
+        table = f"emb_{name}"
+        dense.index_chunks(conn, model, table, chunks)
+        params["model"] = dense.MODEL_NAME
+    if retriever in ("bm25", "hybrid"):
+        index, chunk_ids = bm25.build_index(chunks)
+        params["bm25_prefix_len"] = bm25.PREFIX_LEN
+    if retriever == "hybrid":
+        params["rrf_k"] = hybrid.RRF_K
+        params["candidates_per_retriever"] = TOP_K
+
+    def retrieve(question):
+        if retriever == "dense":
+            return dense.search(conn, model, table, question, TOP_K)
+        if retriever == "bm25":
+            return bm25.search(index, chunk_ids, question, TOP_K)
+        return hybrid.rrf([dense.search(conn, model, table, question, TOP_K),
+                           bm25.search(index, chunk_ids, question, TOP_K)], TOP_K)
+
+    return retrieve, params
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run and log one retrieval experiment.")
     parser.add_argument("--name", required=True, help="experiment name, e.g. baseline_fixed")
     parser.add_argument("--chunks", type=Path, required=True)
+    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid"], default="dense")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     args = parser.parse_args()
 
     chunks = load_chunks(args.chunks)
     questions = load_questions()
-    model = dense.load_model()
-    conn = connect()
-    table = f"emb_{args.name}"
 
     start = time.perf_counter()
-    dense.index_chunks(conn, model, table, chunks)
+    retrieve, params = build_retriever(args.retriever, args.name, chunks)
     index_seconds = time.perf_counter() - start
     print(f"indexed {len(chunks)} chunks in {index_seconds:.1f} s")
 
-    dense.search(conn, model, table, "ısınma", TOP_K)  # warm-up: the first call is slow and is not a real query
+    retrieve("ısınma")  # warm-up: the first call is slow and is not a real query
 
     run = []
     for qid, question in questions:
         start = time.perf_counter()  # rule 6: time the retrieval call only
-        chunk_ids = dense.search(conn, model, table, question, TOP_K)
+        chunk_ids = retrieve(question)
         latency_ms = (time.perf_counter() - start) * 1000
         run.append({"question_id": qid, "chunk_ids": chunk_ids, "latency_ms": round(latency_ms, 1)})
-    conn.close()
 
     RUNS_DIR.mkdir(exist_ok=True)
     run_path = RUNS_DIR / f"{args.name}.jsonl"
@@ -87,14 +112,7 @@ def main():
 
     mlflow.set_experiment(EXPERIMENT)
     with mlflow.start_run(run_name=f"{args.name}_{args.split}"):
-        mlflow.log_params({
-            "chunks_file": str(args.chunks),
-            "n_chunks": len(chunks),
-            "retriever": "dense",
-            "model": dense.MODEL_NAME,
-            "top_k": TOP_K,
-            "split": args.split,
-        })
+        mlflow.log_params({"chunks_file": str(args.chunks), "n_chunks": len(chunks), "split": args.split, **params})
         for group in ["overall"] + SCORED_TYPES:
             for metric in METRICS:
                 if summary[group][metric] is not None:
