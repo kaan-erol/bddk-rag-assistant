@@ -49,6 +49,11 @@ For a type D question, the old articles are the ones with role `old` in `evidenc
 - Model loading and database connection happen before timing starts.
 - Reported in milliseconds, mean and p95, on the machine stated in the results table.
 
-## 7. Open point
+## 7. Fixed-size baseline
 
-- Fixed-size baseline: a fixed-size chunk does not follow article boundaries, so the rule for mapping it to an article is decided when the baseline is built.
+The baseline must differ from article chunking only in where the text is cut (`src/fixed_chunker.py`):
+
+- **Source text:** the cleaned article texts from `chunks.jsonl` (header line removed), joined document by document. Same cleaning as the article chunks; windows never cross document boundaries.
+- **Size:** 200 words with 50 words of overlap (a new window every 150 words). 156 chunks, close to the 177 article chunks.
+- **No header line.** So the step from baseline to article chunking measures "article boundaries + article header" together.
+- **Mapping to an article:** a chunk counts as the article that holds most of its words; on a tie, the earlier article. 84 of 156 chunks touch more than one article; all of them are listed in the chunk's `articles` field, but only the majority article is scored.
