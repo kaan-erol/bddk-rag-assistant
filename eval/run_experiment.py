@@ -23,7 +23,7 @@ from pathlib import Path
 import mlflow
 
 from eval.evaluate import METRICS, SCORED_TYPES, evaluate, load_chunk_articles, print_summary, write_per_question
-from src import bm25, dense, hybrid
+from src import bm25, dense, hybrid, rerank
 from src.db import connect
 
 TESTSET_PATH = Path("eval/testset.csv")
@@ -47,7 +47,7 @@ def metric_name(metric, group):
     return f"{metric.replace('@', '_at_')}_{group}"
 
 
-def build_retriever(retriever, name, chunks):
+def build_retriever(retriever, name, chunks, use_rerank=False):
     """Index the chunks and return retrieve(question) -> ranked chunk ids, plus the MLflow params."""
     params = {"retriever": retriever, "top_k": TOP_K}
     uses_dense = retriever in ("dense", "hybrid", "hybrid_article")
@@ -67,7 +67,7 @@ def build_retriever(retriever, name, chunks):
         params["fusion_level"] = "article" if retriever == "hybrid_article" else "chunk"
     chunk_article = {c["chunk_id"]: (c["source_file"], c["article_no"]) for c in chunks}
 
-    def retrieve(question):
+    def first_stage(question):
         if retriever == "dense":
             return dense.search(conn, model, table, question, TOP_K)
         if retriever == "bm25":
@@ -78,6 +78,20 @@ def build_retriever(retriever, name, chunks):
             return hybrid.rrf(rankings, TOP_K)
         return hybrid.rrf_articles(rankings, chunk_article, TOP_K)
 
+    if not use_rerank:
+        return first_stage, params
+
+    reranker = rerank.load_model()
+    parts_of = {}
+    for c in chunks:
+        parts_of.setdefault(chunk_article[c["chunk_id"]], []).append(c["chunk_id"])
+    chunk_text = {c["chunk_id"]: c["text"] for c in chunks}
+    params.update({"reranker": rerank.MODEL_NAME, "rerank_candidates": rerank.CANDIDATES,
+                   "rerank_max_length": rerank.MAX_LENGTH, "rerank_unit": "all_parts"})
+
+    def retrieve(question):
+        return rerank.rerank(reranker, question, first_stage(question), chunk_article, parts_of, chunk_text)
+
     return retrieve, params
 
 
@@ -86,6 +100,7 @@ def main():
     parser.add_argument("--name", required=True, help="experiment name, e.g. baseline_fixed")
     parser.add_argument("--chunks", type=Path, required=True)
     parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "hybrid_article"], default="dense")
+    parser.add_argument("--rerank", action="store_true", help="rerank the first stage with the cross-encoder")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     args = parser.parse_args()
 
@@ -93,7 +108,7 @@ def main():
     questions = load_questions()
 
     start = time.perf_counter()
-    retrieve, params = build_retriever(args.retriever, args.name, chunks)
+    retrieve, params = build_retriever(args.retriever, args.name, chunks, args.rerank)
     index_seconds = time.perf_counter() - start
     print(f"indexed {len(chunks)} chunks in {index_seconds:.1f} s")
 
