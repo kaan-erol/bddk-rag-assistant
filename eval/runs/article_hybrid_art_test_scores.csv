@@ -1,0 +1,21 @@
+question_id,type,split,rank,recall@1,recall@5,mrr@10,old_above_gold,top3
+A01,A,test,1,1,1,1.0,,kanun_banka_kredi:9 | yonetmelik_banka_kredi_kartlari:22 | yonetmelik_banka_kredi_kartlari:18
+A02,A,test,1,1,1,1.0,,kanun_banka_kredi:24 | yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:3
+A05,A,test,1,1,1,1.0,,kanun_banka_kredi:24 | yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:11
+A11,A,test,1,1,1,1.0,,yonetmelik_kredi_islemleri:12 | kurul_24.08.2023_10656 | kurul_29.01.2026_11364
+A12,A,test,1,1,1,1.0,,yonetmelik_kredi_islemleri:12 | kurul_21.03.2024_10880 | kurul_06.03.2025_11158
+B02,B,test,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:22 | kurul_29.01.2026_11367 | yonetmelik_banka_kredi_kartlari:18
+B03,B,test,1,1,1,1.0,,kanun_banka_kredi:11 | kanun_banka_kredi:GEÇİCİ 4 | kurul_11.01.2019_8198
+B04,B,test,1,1,1,1.0,,kurul_01.10.2026_11582 | kurul_21.12.2021_9993 | kurul_05.12.2024_11022
+B12,B,test,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:22 | kurul_26.09.2024_10972 | yonetmelik_banka_kredi_kartlari:24
+B15,B,test,1,1,1,1.0,,kanun_banka_kredi:25 | yonetmelik_banka_kredi_kartlari:22 | yonetmelik_banka_kredi_kartlari:17
+C02,C,test,1,1,1,1.0,,kanun_banka_kredi:11 | kanun_banka_kredi:8 | yonetmelik_banka_kredi_kartlari:18
+C09,C,test,2,0,1,0.5,,kurul_21.03.2024_10880 | kurul_01.07.2021_9646 | kurul_06.03.2025_11158
+C10,C,test,1,1,1,1.0,,kurul_29.01.2026_11364 | kurul_24.08.2023_10656 | yonetmelik_kredi_islemleri:12
+C11,C,test,1,1,1,1.0,,kurul_11.01.2019_8198 | yonetmelik_banka_kredi_kartlari:26 | yonetmelik_banka_kredi_kartlari:22
+C12,C,test,1,1,1,1.0,,kurul_11.01.2019_8198 | kurul_26.09.2024_10972 | yonetmelik_banka_kredi_kartlari:26
+D01,D,test,2,0,1,0.5,1,kurul_26.09.2024_10970 | kurul_01.10.2026_11581 | yonetmelik_banka_kredi_kartlari:22
+D02,D,test,2,0,1,0.5,1,kurul_26.09.2024_10970 | kurul_01.10.2026_11581 | yonetmelik_banka_kredi_kartlari:28/A
+D04,D,test,2,0,1,0.5,1,kurul_05.12.2024_11022 | kurul_01.10.2026_11582 | kurul_21.12.2021_9993
+D07,D,test,3,0,1,0.3333333333333333,0,kurul_06.03.2025_11158 | kurul_21.03.2024_10880 | kurul_01.07.2021_9646
+D14,D,test,1,1,1,1.0,,kurul_29.01.2026_11364 | yonetmelik_kredi_islemleri:12 | kurul_24.08.2023_10656
