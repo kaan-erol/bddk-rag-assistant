@@ -68,6 +68,14 @@ Measured on the 25 documents in `data/sources.md`, using pymupdf text:
 - End matter is cut before parsing: in the card regulation everything after the `__________` line (endnotes with amendment effective dates, the Official Gazette table and the forms Ek-1 to Ek-4), in the law the table of amending laws, and in the credit regulation the `Ekleri için tıklayınız` page. The endnotes and tables contain dates that may be useful in the validity step; they are still in the raw PDFs.
 - Transitional articles have no heading in the PDFs, so their `article_heading` is empty.
 
+## Known limitation: token length
+
+Measured with `src/check_tokens.py` (e5's own tokenizer, text as embedded: `passage: ` + chunk): median 229 tokens, about 2 tokens per word. 1 of 177 chunks is over the 512-token limit:
+
+- `yonetmelik_kredi_islemleri:16:1` (Katılım bankalarının fon kullandırma yöntemleri, part 1/3): 550 tokens, so its last 38 tokens (the end of paragraph 2 and paragraph 3) are not embedded.
+
+Decision: left as it is. It is one chunk, the cut text is short, no test question uses this article, and BM25 still sees the full text. Lowering the split threshold would change part numbers that `data/validity.csv` refers to. Re-run `check_tokens.py` whenever the chunker changes.
+
 ## Out of scope for the chunker
 
 The chunker only produces structural metadata (file, document type, article number, part, section, heading, decision number and date). In-force/repealed status and which provision overrides which are decided in the separate metadata/validity step.
