@@ -50,26 +50,33 @@ def metric_name(metric, group):
 def build_retriever(retriever, name, chunks):
     """Index the chunks and return retrieve(question) -> ranked chunk ids, plus the MLflow params."""
     params = {"retriever": retriever, "top_k": TOP_K}
-    if retriever in ("dense", "hybrid"):
+    uses_dense = retriever in ("dense", "hybrid", "hybrid_article")
+    uses_bm25 = retriever in ("bm25", "hybrid", "hybrid_article")
+    if uses_dense:
         model = dense.load_model()
         conn = connect()
         table = f"emb_{name}"
         dense.index_chunks(conn, model, table, chunks)
         params["model"] = dense.MODEL_NAME
-    if retriever in ("bm25", "hybrid"):
+    if uses_bm25:
         index, chunk_ids = bm25.build_index(chunks)
         params["bm25_prefix_len"] = bm25.PREFIX_LEN
-    if retriever == "hybrid":
+    if uses_dense and uses_bm25:
         params["rrf_k"] = hybrid.RRF_K
         params["candidates_per_retriever"] = TOP_K
+        params["fusion_level"] = "article" if retriever == "hybrid_article" else "chunk"
+    chunk_article = {c["chunk_id"]: (c["source_file"], c["article_no"]) for c in chunks}
 
     def retrieve(question):
         if retriever == "dense":
             return dense.search(conn, model, table, question, TOP_K)
         if retriever == "bm25":
             return bm25.search(index, chunk_ids, question, TOP_K)
-        return hybrid.rrf([dense.search(conn, model, table, question, TOP_K),
-                           bm25.search(index, chunk_ids, question, TOP_K)], TOP_K)
+        rankings = [dense.search(conn, model, table, question, TOP_K),
+                    bm25.search(index, chunk_ids, question, TOP_K)]
+        if retriever == "hybrid":
+            return hybrid.rrf(rankings, TOP_K)
+        return hybrid.rrf_articles(rankings, chunk_article, TOP_K)
 
     return retrieve, params
 
@@ -78,7 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run and log one retrieval experiment.")
     parser.add_argument("--name", required=True, help="experiment name, e.g. baseline_fixed")
     parser.add_argument("--chunks", type=Path, required=True)
-    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid"], default="dense")
+    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "hybrid_article"], default="dense")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     args = parser.parse_args()
 
