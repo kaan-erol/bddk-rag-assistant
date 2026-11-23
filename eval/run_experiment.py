@@ -23,7 +23,7 @@ from pathlib import Path
 import mlflow
 
 from eval.evaluate import METRICS, SCORED_TYPES, evaluate, load_chunk_articles, print_summary, write_per_question
-from src import bm25, dense, hybrid, rerank
+from src import bm25, dense, hybrid, rerank, validity_rank
 from src.db import connect
 
 TESTSET_PATH = Path("eval/testset.csv")
@@ -47,7 +47,7 @@ def metric_name(metric, group):
     return f"{metric.replace('@', '_at_')}_{group}"
 
 
-def build_retriever(retriever, name, chunks, use_rerank=False):
+def build_retriever(retriever, name, chunks, use_rerank=False, use_validity=False):
     """Index the chunks and return retrieve(question) -> ranked chunk ids, plus the MLflow params."""
     params = {"retriever": retriever, "top_k": TOP_K}
     uses_dense = retriever in ("dense", "hybrid", "hybrid_article")
@@ -78,19 +78,27 @@ def build_retriever(retriever, name, chunks, use_rerank=False):
             return hybrid.rrf(rankings, TOP_K)
         return hybrid.rrf_articles(rankings, chunk_article, TOP_K)
 
-    if not use_rerank:
-        return first_stage, params
+    retrieve = first_stage
 
-    reranker = rerank.load_model()
-    parts_of = {}
-    for c in chunks:
-        parts_of.setdefault(chunk_article[c["chunk_id"]], []).append(c["chunk_id"])
-    chunk_text = {c["chunk_id"]: c["text"] for c in chunks}
-    params.update({"reranker": rerank.MODEL_NAME, "rerank_candidates": rerank.CANDIDATES,
-                   "rerank_max_length": rerank.MAX_LENGTH, "rerank_unit": "all_parts"})
+    if use_rerank:
+        reranker = rerank.load_model()
+        parts_of = {}
+        for c in chunks:
+            parts_of.setdefault(chunk_article[c["chunk_id"]], []).append(c["chunk_id"])
+        chunk_text = {c["chunk_id"]: c["text"] for c in chunks}
+        params.update({"reranker": rerank.MODEL_NAME, "rerank_candidates": rerank.CANDIDATES,
+                       "rerank_max_length": rerank.MAX_LENGTH, "rerank_unit": "all_parts"})
 
-    def retrieve(question):
-        return rerank.rerank(reranker, question, first_stage(question), chunk_article, parts_of, chunk_text)
+        def retrieve(question):
+            return rerank.rerank(reranker, question, first_stage(question), chunk_article, parts_of, chunk_text)
+
+    if use_validity:  # applied last, to the final ranking
+        chunk_info = {c["chunk_id"]: {"status": c["status"], "superseded_by": c["superseded_by"]} for c in chunks}
+        params["validity"] = "below_replacement"
+        before_validity = retrieve
+
+        def retrieve(question):
+            return validity_rank.place_below_replacements(before_validity(question), chunk_info, chunk_article)
 
     return retrieve, params
 
@@ -101,6 +109,8 @@ def main():
     parser.add_argument("--chunks", type=Path, required=True)
     parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "hybrid_article"], default="dense")
     parser.add_argument("--rerank", action="store_true", help="rerank the first stage with the cross-encoder")
+    parser.add_argument("--validity", action="store_true",
+                        help="put replaced provisions below their replacement (needs chunks_with_validity.jsonl)")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     args = parser.parse_args()
 
@@ -108,7 +118,7 @@ def main():
     questions = load_questions()
 
     start = time.perf_counter()
-    retrieve, params = build_retriever(args.retriever, args.name, chunks, args.rerank)
+    retrieve, params = build_retriever(args.retriever, args.name, chunks, args.rerank, args.validity)
     index_seconds = time.perf_counter() - start
     print(f"indexed {len(chunks)} chunks in {index_seconds:.1f} s")
 

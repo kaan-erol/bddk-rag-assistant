@@ -62,3 +62,14 @@ Also:
 - **Defaults in code:** `status = in_force`, `effective_date` = decision date (Board Decisions) or the document's in-force date (laws and regulations), other fields empty.
 - **Exceptions in `data/validity.csv`:** one row per chunk that differs from the defaults, with an `evidence` column quoting the text that justifies it. Drafted by Claude, every row checked and approved by Kaan.
 - **`src/validity.py`** reads `data/processed/chunks.jsonl` and `data/validity.csv` and writes the chunks with the validity fields. The chunker stays purely structural.
+
+## Use in retrieval (phase 3)
+
+Decided by Kaan after a dry run of the options on the dev split (`src/validity_rank.py`):
+
+- **Rule:** a chunk with status `superseded` or `partially_superseded` is moved directly below its replacement (`superseded_by`, compared at article level), but only if the replacement is also in the ranked list. Applied last, to the final ranking (after reranking).
+- **Nothing is removed.** Removing `superseded` + `expired` chunks was tried in the dry run and dropped: the gold source of D08, D09 and D15 is `kurul_29.01.2026_11366`, which is `expired`. Questions like "can I still apply?" are answered by the expired provision itself ("no, the application period ended on 29.04.2026"), so it must stay retrievable. Whether a provision is still valid is for the generation step to say, using the status metadata.
+- **`expired` chunks are not moved.** They have no replacement; they are simply no longer valid.
+- **Known risk:** `partially_superseded` chunks still contain provisions in force. `C11` and `C12` (test split) use `kurul_11.01.2019_8198` (partially superseded) as gold; if one of its replacements is retrieved too, 8198 moves below it. The test run will show whether this costs anything.
+
+Dry run on the dev reranker run (recall@1 / MRR@10 / old_above_gold): no rule 0.750 / 0.844 / 0.300; remove superseded + expired 0.750 / 0.827 / 0.100 (D08, D09 lost); below replacement, superseded only 0.775 / 0.860 / 0.200; **below replacement, superseded + partially superseded 0.825 / 0.885 / 0.100**.
