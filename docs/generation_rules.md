@@ -41,8 +41,23 @@ The model returns, through the API's structured output format:
 
 *Why:* type E refusals (`answerable == false`) and type D provision choice (`cited_sources` contains the gold article, not only the old one) can be measured in code instead of parsing free text.
 
-## Metrics (phase 4)
+## Evaluation rules (phase 4)
 
-- **Faithfulness** (RAGAS): are the claims in `answer` supported by the sources given to the model? Averaged over 2–3 runs.
-- **Correct refusal rate (type E):** share of E questions with `answerable == false`. Also reported: false refusals on types A–D (`answerable == false` when a gold source was given).
-- **Correct provision rate (type D):** exact rule to be decided before the evaluation script is written.
+Decided by Kaan before the evaluation script was written.
+
+**Input:** the sources are the top 5 articles of the frozen phase 3 run `eval/runs/full_pipeline.jsonl` (retrieval is not re-run). For every question we record whether a gold article is among the 5 sources (`gold_in_sources`). Gold and old articles come from `eval/evidence.csv`, with the same rule as retrieval: an article that is both gold and old counts as gold only.
+
+**Cited articles:** the numbers in `cited_sources` are mapped back to the articles of the sources given to the model. Numbers outside 1–5 are ignored and counted.
+
+| Metric | Questions | Per question |
+|--------|-----------|--------------|
+| `citation_hit` | A–D, all | 1 if a cited article is a gold article |
+| `citation_hit_given_gold` | A–D with `gold_in_sources` | same, only where the model could cite gold |
+| `correct_provision` | D | same as `citation_hit` (old articles may also be cited, e.g. to say they were changed) |
+| `correct_refusal` | E | 1 if `answerable == false` |
+| `false_refusal` | A–D with `gold_in_sources` | 1 if `answerable == false` |
+| `refusal_format_mismatch` | all | 1 if `answerable == false` but the answer does not start with the fixed sentence, or the reverse |
+| faithfulness | all answered | RAGAS, set up in a later step |
+
+- **Manual check of type D:** the automatic `correct_provision` only checks the citation. Kaan also reads the type D answers of the test split and marks each one correct or wrong; that result is reported next to the automatic one.
+- **Runs:** answers differ between runs (no `temperature`), so each metric is the mean over 3 runs, reported overall and per type, on dev while developing and once on test at the end.
