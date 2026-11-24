@@ -76,6 +76,7 @@ Decided by Kaan before the faithfulness code was written.
 
 - **Judge model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`), a stronger model than the one that wrote the answers, so the answering model does not grade itself.
 - **Which answers:** types A–D where `answerable == true`. Refusals (type E, or any `answerable == false`) have no claims to check.
+- **Strict judge:** the judge gets only the sources: no as-of date and no statement that the sources are the whole corpus. Decided by Kaan after a trial on 3 dev answers: on D08 the judge rejected "şu anda yararlanılamaz" (the sources hold no current date) and "en son karar 11366'dır" (the sources do not say no later decision exists). Kept strict because (1) it is the standard RAGAS definition, (2) the answering model does not receive the date either, so such claims are inferences beyond its input, and (3) a looser judge would also go easier on types A–C. Expected effect: lower faithfulness on type D, explained in the error analysis. Phase 5 option: pass the as-of date to the answering model.
 - **Wording:** the README calls this "RAGAS-style faithfulness" and cites the RAGAS paper, because the `ragas` package itself is not used.
 
 ## Known issue: refusal format

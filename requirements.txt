@@ -16,7 +16,6 @@ rank_bm25
 anthropic
 
 # Evaluation and experiment tracking
-ragas
 mlflow
 
 # Serving
