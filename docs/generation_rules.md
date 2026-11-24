@@ -62,3 +62,7 @@ Decided by Kaan before the evaluation script was written.
 
 - **Manual check of type D:** the automatic `correct_provision` only checks the citation. Kaan also reads the type D answers of the test split and marks each one correct or wrong; that result is reported next to the automatic one.
 - **Runs:** answers differ between runs (no `temperature`), so each metric is the mean over 3 runs, reported overall and per type, on dev while developing and once on test at the end.
+
+## Known issue: refusal format
+
+In dev run 3, E10 was refused correctly (`answerable == false`) but the answer did not start with the fixed sentence (1 of 141 dev answers, `refusal_format_mismatch` 0.007). Kept as is so the metric shows the model's real behaviour. Phase 5 option: when `answerable == false`, add the fixed sentence in code instead of relying on the model.
