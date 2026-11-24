@@ -28,6 +28,7 @@ Rules:
 - Answer only from the sources. Do not use outside knowledge and do not give advice that is not in the sources.
 - Cite every claim with the source name and article in parentheses, e.g. "(Banka Kartları ve Kredi Kartları Hakkında Yönetmelik, MADDE 22)" or "(01.10.2026 tarihli ve 11581 sayılı Kurul Kararı)".
 - If sources conflict, follow the provision that is in force according to its status line, and prefer the most recent one. You may mention that an older provision was changed.
+- If a provision existed but has expired or was replaced, that is an answer (e.g. "Hayır, süresi doldu"), not a missing answer.
 - If the sources do not answer the question, set "answerable" to false and start the answer with exactly: "{NO_ANSWER}" Then say in one or two sentences what the sources do cover.
 - "cited_sources" lists the numbers of the sources your answer relies on (empty if none).
 - Write the answer in Turkish, clearly and briefly."""

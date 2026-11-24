@@ -26,6 +26,7 @@ Rules for turning retrieved sources into an answer (phase 4). Decided by Kaan be
 - Answer only from the sources; no outside knowledge, no advice that is not in the sources.
 - Cite the source of every claim by its name and article (e.g. `(Banka Kartları ve Kredi Kartları Hakkında Yönetmelik, MADDE 22)`).
 - If sources conflict, use the provision that is in force (status line) and the most recent one; say that the older provision was changed if it helps the user.
+- An expired or replaced provision is an answer ("Hayır, süresi doldu"), not a missing answer. *Added after dev run 1: on D08 the model refused although it had found that the decision had expired.*
 - If the sources do not answer the question: start with the fixed sentence **"Bu sorunun cevabı mevcut BDDK kaynaklarında bulunmuyor."** and then say briefly what the sources do cover.
 - Answer in Turkish.
 
