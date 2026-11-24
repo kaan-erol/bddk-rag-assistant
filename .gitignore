@@ -16,3 +16,6 @@ venv/
 .ipynb_checkpoints/
 eval/reading_pack.md
 mlflow.db
+
+# unfinished run files
+*.partial

@@ -49,7 +49,8 @@ def generate_run(path, question_ids, texts, rankings):
     eval_articles = load_chunk_articles(CHUNKS_PATH)  # same articles, in the (doc_id, article_no) form of evidence.csv
     load_dotenv()  # ANTHROPIC_API_KEY from .env
     client = anthropic.Anthropic()
-    with open(path, "w", encoding="utf-8") as f:
+    partial = path.with_name(path.name + ".partial")  # renamed only when the run is complete
+    with open(partial, "w", encoding="utf-8") as f:
         for number, qid in enumerate(question_ids, start=1):
             chunk_ids = rankings[qid]
             sources = generate.build_sources(chunk_ids, chunks_by_id, chunk_article, parts_of)
@@ -62,6 +63,7 @@ def generate_run(path, question_ids, texts, rankings):
                 line["error"] = str(error)
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
             print(f"{number}/{len(question_ids)} {qid} {'ERROR' if 'error' in line else 'ok'}")
+    partial.replace(path)
 
 
 def score_answer(line, qtype, gold):

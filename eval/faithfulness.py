@@ -132,7 +132,8 @@ def to_judge(lines, questions):
 def judge_run(judge, gen_path, out_path, questions):
     with open(gen_path, encoding="utf-8") as f:
         lines = to_judge([json.loads(line) for line in f], questions)
-    with open(out_path, "w", encoding="utf-8") as f:
+    partial = out_path.with_name(out_path.name + ".partial")  # renamed only when the run is complete
+    with open(partial, "w", encoding="utf-8") as f:
         for number, line in enumerate(lines, start=1):
             result = {"question_id": line["question_id"]}
             try:
@@ -141,6 +142,7 @@ def judge_run(judge, gen_path, out_path, questions):
                 result["error"] = str(error)
             f.write(json.dumps(result, ensure_ascii=False) + "\n")
             print(f"{number}/{len(lines)} {line['question_id']} {result.get('faithfulness', 'ERROR')}")
+    partial.replace(out_path)
 
 
 def score_run(results, questions):
