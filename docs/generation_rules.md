@@ -58,10 +58,25 @@ Decided by Kaan before the evaluation script was written.
 | `correct_refusal` | E | 1 if `answerable == false` |
 | `false_refusal` | A–D with `gold_in_sources` | 1 if `answerable == false` |
 | `refusal_format_mismatch` | all | 1 if `answerable == false` but the answer does not start with the fixed sentence, or the reverse |
-| faithfulness | all answered | RAGAS, set up in a later step |
+| `faithfulness` | A–D with `answerable == true` | share of the answer's claims supported by the sources (see below) |
 
 - **Manual check of type D:** the automatic `correct_provision` only checks the citation. Kaan also reads the type D answers of the test split and marks each one correct or wrong; that result is reported next to the automatic one.
 - **Runs:** answers differ between runs (no `temperature`), so each metric is the mean over 3 runs, reported overall and per type, on dev while developing and once on test at the end.
+
+## Faithfulness (phase 4)
+
+Decided by Kaan before the faithfulness code was written.
+
+**Method:** the RAGAS faithfulness method, implemented in our own code with the Anthropic SDK (no `ragas` package: it requires `langchain`, `langchain-core`, `langchain-community` and `langchain_openai`, and this project uses no LangChain). Two steps per answer:
+
+1. **Claims:** the judge splits the answer into short, self-contained claims.
+2. **Verdicts:** the judge decides for each claim whether it can be inferred from the 5 sources the answering model received (same text, same numbering): supported or not.
+
+`faithfulness` = supported claims / all claims, per answer. It is averaged over answers per run, then over the 3 runs, overall and per type.
+
+- **Judge model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`), a stronger model than the one that wrote the answers, so the answering model does not grade itself.
+- **Which answers:** types A–D where `answerable == true`. Refusals (type E, or any `answerable == false`) have no claims to check.
+- **Wording:** the README calls this "RAGAS-style faithfulness" and cites the RAGAS paper, because the `ragas` package itself is not used.
 
 ## Known issue: refusal format
 
