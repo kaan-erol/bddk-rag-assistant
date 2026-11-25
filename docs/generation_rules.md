@@ -82,3 +82,27 @@ Decided by Kaan before the faithfulness code was written.
 ## Known issue: refusal format
 
 In dev run 3, E10 was refused correctly (`answerable == false`) but the answer did not start with the fixed sentence (1 of 141 dev answers, `refusal_format_mismatch` 0.007). Kept as is so the metric shows the model's real behaviour. Phase 5 option: when `answerable == false`, add the fixed sentence in code instead of relying on the model.
+
+## Results (phase 4)
+
+Test split (23 questions), mean over 3 runs; the prompt and the judge were frozen before the test split was run. Full table, dev included: `eval/results/generation.csv` (`python -m eval.report_generation`).
+
+| Metric | Overall | A | B | C | D | E |
+|--------|---------|---|---|---|---|---|
+| `citation_hit` | 0.900 | 1.000 | 1.000 | 0.600 | 1.000 | – |
+| `citation_hit_given_gold` | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | – |
+| `correct_provision` (automatic) | 1.000 | – | – | – | 1.000 | – |
+| `correct_provision` (manual, 15 answers) | 1.000 | – | – | – | 1.000 | – |
+| `correct_refusal` | 1.000 | – | – | – | – | 1.000 |
+| `false_refusal` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | – |
+| `refusal_format_mismatch` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `faithfulness` | 0.903 | 0.850 | 0.946 | 0.974 | 0.871 | – |
+
+**Findings:**
+
+- **Citation errors come from retrieval only.** Whenever a gold article was among the 5 sources, the model cited it (`citation_hit_given_gold` 1.000 on dev and test).
+- **A retrieval miss did not become a hallucination.** C11 and C12 (the known validity risk in `docs/validity_rules.md`: the gold article fell out of the top 5) were refused in all 3 runs instead of answered with a wrong number. This is why `citation_hit` on C is 0.600.
+- **Type D:** every answer gave the provision in force, both by the automatic check and by Kaan's manual check of all 15 test answers (`eval/results/d_manual_check_test.csv`).
+- **Faithfulness is below the correctness numbers** because it checks every claim, not the conclusion. Unsupported claims are of two kinds: over-general statements of a rule (e.g. A02 "yalnızca gecikme faizi", B09, D06), and strict-judge effects (claims about "now", restated user assumptions, values computed from the sources, e.g. D08, D09, D14). On dev, D13 had a real contradiction ("Hayır… uygulanmamaktadır", then "3 aydır") that the citation metric missed and faithfulness caught.
+- **Small test set:** 5 questions per type, so one answer moves a type mean by up to 0.2 (A02 alone takes test faithfulness on A from about 0.94 to 0.85). Read the per-type numbers as indications.
+- **Cost:** about $5.5 in total for phase 4 (answers with Haiku ≈ $0.6, judge with Sonnet ≈ $4.9).
