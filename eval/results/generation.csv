@@ -1,0 +1,16 @@
+split,metric,overall,A,B,C,D,E
+dev,citation_hit,0.975,1.0,1.0,1.0,0.9,
+dev,citation_hit_given_gold,1.0,1.0,1.0,1.0,1.0,
+dev,correct_provision,0.9,,,,0.9,
+dev,correct_refusal,1.0,,,,,1.0
+dev,false_refusal,0.0,0.0,0.0,0.0,0.0,
+dev,refusal_format_mismatch,0.007,0.0,0.0,0.0,0.0,0.048
+dev,faithfulness,0.952,0.968,0.91,0.983,0.945,
+test,citation_hit,0.9,1.0,1.0,0.6,1.0,
+test,citation_hit_given_gold,1.0,1.0,1.0,1.0,1.0,
+test,correct_provision,1.0,,,,1.0,
+test,correct_refusal,1.0,,,,,1.0
+test,false_refusal,0.0,0.0,0.0,0.0,0.0,
+test,refusal_format_mismatch,0.0,0.0,0.0,0.0,0.0,0.0
+test,faithfulness,0.903,0.85,0.946,0.974,0.871,
+test,correct_provision_manual,1.0,,,,1.0,
