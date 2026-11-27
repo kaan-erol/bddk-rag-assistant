@@ -33,6 +33,9 @@ CONFIGS = [
     ("+ hybrid (BM25, article-level RRF)", "article_hybrid_art", "data/processed/chunks.jsonl"),
     ("+ cross-encoder reranker", "article_hybrid_art_rerank", "data/processed/chunks.jsonl"),
     ("+ validity-aware ranking", "full_pipeline", "data/processed/chunks_with_validity.jsonl"),
+    # phase 5: faster reranker chosen on dev (docs/serving_rules.md)
+    ("serving: reranker 10 candidates, best part, 256 tokens", "serving_c10_best_256",
+     "data/processed/chunks_with_validity.jsonl"),
 ]
 
 

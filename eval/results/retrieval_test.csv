@@ -4,3 +4,4 @@ article + dense,article,0.7,1,0.825,0.75,0.8,1,0.867,1,1,1.0,0.8,1,0.9,0.2,1,0.5
 "+ hybrid (BM25, article-level RRF)",article_hybrid_art,0.75,1,0.867,0.75,1,1,1.0,1,1,1.0,0.8,1,0.9,0.2,1,0.567,0.75,30.6,39.9
 + cross-encoder reranker,article_hybrid_art_rerank,0.8,1,0.875,0.25,1,1,1.0,0.8,1,0.9,0.8,1,0.867,0.6,1,0.733,0.25,29536.4,33303.6
 + validity-aware ranking,full_pipeline,0.75,0.9,0.817,0,1,1,1.0,1,1,1.0,0.4,0.6,0.5,0.6,1,0.767,0,30047.4,34482.0
+"serving: reranker 10 candidates, best part, 256 tokens",serving_c10_best_256,0.7,0.9,0.79,0,0.8,0.8,0.82,1,1,1.0,0.4,0.8,0.573,0.6,1,0.767,0,5064.6,5390.7

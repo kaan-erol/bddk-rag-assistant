@@ -44,3 +44,16 @@ All 8 settings on the dev split (40 scored questions), local CPU, 10 threads. Ru
 - D08: the gold article moves up from rank 3 to 2, but an old decision is now above it.
 
 Almost all of the difference comes from `max_length`; 10 candidates and the best part only barely change the ranking. In both questions the gold article stays in the top 5 sources, so the answering model still sees the old and the new provision with their status lines (in phase 4 it chose the provision in force in every type D answer). Kaan kept the selection rule as fixed before the results were seen, rather than adding a validity condition after seeing them; the README reports this trade-off.
+
+## Result on test (phase 5)
+
+The chosen setting scored once on the test split (20 scored questions), next to the full pipeline. Full table: `eval/results/retrieval_test.csv` (`python -m eval.report_test`).
+
+| Setting | recall@1 | recall@5 | MRR@10 | old_above_gold | p95 latency (s) |
+|---------|----------|----------|--------|----------------|-----------------|
+| full pipeline (phase 3) | 0.750 | 0.900 | 0.817 | 0.000 | 34.5 |
+| serving (c10_best_256) | 0.700 | 0.900 | 0.790 | 0.000 | 5.4 |
+
+- MRR@10 is 0.027 lower on test (on dev it was 0.032 higher): the dev gain did not carry over, which is expected with 20 test questions.
+- Changed ranks: A02 falls from 1 to 10 (the only large loss), C10 from 1 to 2; C09 rises from 3 to 1, and C12 enters the top 5 (rank 5, missing before).
+- recall@5, which decides what the answering model sees, is the same (0.900), and no old provision is ranked above the gold article on test.
