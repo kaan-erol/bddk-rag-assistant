@@ -14,7 +14,7 @@ A regulation-aware RAG assistant over Turkish banking regulations (BDDK). What m
 
 Target CV line (numbers filled in at the end):
 
-> Turkish Banking Regulation RAG Assistant – Built a regulation-aware RAG system over BDDK legislation with article-level chunking and validity-date filtering; improved recall@1 from X to Y and MRR from A to B via hybrid search and cross-encoder reranking on a manually verified test set, evaluated answer faithfulness with a RAGAS-style LLM judge, and served it with FastAPI and Docker.
+> Turkish Banking Regulation RAG Assistant – Built a regulation-aware RAG system over BDDK legislation with article-level citations and validity-aware ranking; improved recall@1 from 0.55 to 0.75 and MRR from 0.67 to 0.82 over a fixed-size baseline via article-level chunking, hybrid search and cross-encoder reranking on a manually verified test set, evaluated answer faithfulness with a RAGAS-style LLM judge (0.90), and served it with FastAPI and Docker.
 
 **Current phase: 6 – Report and README**
 (I update this line myself. Don't move to a later phase unless I ask.)
