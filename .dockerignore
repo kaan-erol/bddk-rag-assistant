@@ -1,0 +1,12 @@
+# Keep secrets and large local files out of the build context
+.env
+.venv/
+.git/
+data/raw/
+data/extract_compare/
+models/
+mlruns/
+mlartifacts/
+mlflow.db
+eval/
+__pycache__/

@@ -1,0 +1,14 @@
+# Packages for the API container only (Dockerfile). Versions pinned to the ones
+# the experiments ran with, so the container ranks and answers the same way.
+# torch is installed separately in the Dockerfile, from the CPU-only index.
+
+python-dotenv==1.2.4
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+numpy==2.5.4
+sentence-transformers==6.3.0
+transformers==5.24.0
+rank_bm25==0.2.2
+anthropic==2.13.0
+fastapi==0.165.0
+uvicorn==0.54.0

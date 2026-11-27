@@ -18,5 +18,29 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    # FastAPI /ask (Dockerfile); embeds the chunks into the db service at startup
+    build: .
+    container_name: bddk-api
+    env_file: .env  # POSTGRES_* and ANTHROPIC_API_KEY
+    environment:
+      POSTGRES_HOST: db     # the db service on the Compose network
+      POSTGRES_PORT: 5432   # the container port, not the one published on the host
+    ports:
+      - "8000:8000"
+    volumes:
+      # Hugging Face models (~3.3 GB), downloaded on the first start and kept
+      - models:/models
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15m  # first start downloads the models and embeds the chunks
+      retries: 3
+
 volumes:
   pgdata:
+  models:

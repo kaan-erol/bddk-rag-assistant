@@ -14,7 +14,7 @@ def connect():
     """Open a connection with the pgvector extension enabled and registered."""
     load_dotenv()
     conn = psycopg.connect(
-        host="localhost",
+        host=os.getenv("POSTGRES_HOST", "localhost"),  # "db" inside Docker Compose
         port=os.getenv("POSTGRES_PORT", "5432"),
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
