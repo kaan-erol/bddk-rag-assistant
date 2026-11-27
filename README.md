@@ -159,7 +159,7 @@ docker compose up --build
 - UI: http://localhost:8501
 - API: `POST http://localhost:8000/ask` with `{"question": "..."}`; docs at http://localhost:8000/docs
 
-The first start downloads the two local models (~3.3 GB, kept in a Docker volume) and embeds the corpus: a few minutes. Later starts take about a minute.
+The first start builds the images, downloads the two local models (~3.3 GB, kept in a Docker volume) and embeds the corpus: about 5–10 minutes, depending on the connection. Later starts take about a minute. Tested from a clean clone.
 
 The corpus PDFs are not committed; `data/sources.md` lists every document with its URL. The processed chunks in `data/processed/` are enough to run the service.
 
