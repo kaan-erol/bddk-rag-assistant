@@ -210,6 +210,12 @@ data/    sources list, validity exceptions, processed chunks
 - Caching of repeated questions; a larger corpus (all retail banking regulations, with automatic updates).
 - Agents or complaint triage built on the same retrieval.
 
+## License
+
+Copyright (C) 2026 Kaan Erol. Licensed under the GNU Affero General Public License v3.0 (`LICENSE`), the same license as PyMuPDF, which the chunker uses to read the PDFs.
+
+The regulation texts in `data/processed/` are official BDDK and legislation texts (see `data/sources.md`). The local models keep their own licenses: `multilingual-e5-base` (MIT) and `bge-reranker-v2-m3` (Apache-2.0).
+
 ## References
 
 - Es et al., *RAGAS: Automated Evaluation of Retrieval Augmented Generation*, 2023 (faithfulness method).
