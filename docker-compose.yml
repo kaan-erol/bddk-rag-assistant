@@ -41,6 +41,18 @@ services:
       start_period: 15m  # first start downloads the models and embeds the chunks
       retries: 3
 
+  app:
+    # Streamlit UI (app/Dockerfile) at http://localhost:8501
+    build: ./app
+    container_name: bddk-app
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   pgdata:
   models:
