@@ -47,7 +47,8 @@ def metric_name(metric, group):
     return f"{metric.replace('@', '_at_')}_{group}"
 
 
-def build_retriever(retriever, name, chunks, use_rerank=False, use_validity=False):
+def build_retriever(retriever, name, chunks, use_rerank=False, use_validity=False,
+                    rerank_candidates=rerank.CANDIDATES, rerank_best_part=False, rerank_max_length=rerank.MAX_LENGTH):
     """Index the chunks and return retrieve(question) -> ranked chunk ids, plus the MLflow params."""
     params = {"retriever": retriever, "top_k": TOP_K}
     uses_dense = retriever in ("dense", "hybrid", "hybrid_article")
@@ -81,16 +82,18 @@ def build_retriever(retriever, name, chunks, use_rerank=False, use_validity=Fals
     retrieve = first_stage
 
     if use_rerank:
-        reranker = rerank.load_model()
+        reranker = rerank.load_model(rerank_max_length)
         parts_of = {}
         for c in chunks:
             parts_of.setdefault(chunk_article[c["chunk_id"]], []).append(c["chunk_id"])
         chunk_text = {c["chunk_id"]: c["text"] for c in chunks}
-        params.update({"reranker": rerank.MODEL_NAME, "rerank_candidates": rerank.CANDIDATES,
-                       "rerank_max_length": rerank.MAX_LENGTH, "rerank_unit": "all_parts"})
+        params.update({"reranker": rerank.MODEL_NAME, "rerank_candidates": rerank_candidates,
+                       "rerank_max_length": rerank_max_length,
+                       "rerank_unit": "best_part" if rerank_best_part else "all_parts"})
 
         def retrieve(question):
-            return rerank.rerank(reranker, question, first_stage(question), chunk_article, parts_of, chunk_text)
+            return rerank.rerank(reranker, question, first_stage(question), chunk_article, parts_of, chunk_text,
+                                 rerank_candidates, rerank_best_part)
 
     if use_validity:  # applied last, to the final ranking
         chunk_info = {c["chunk_id"]: {"status": c["status"], "superseded_by": c["superseded_by"]} for c in chunks}
@@ -111,6 +114,12 @@ def main():
     parser.add_argument("--rerank", action="store_true", help="rerank the first stage with the cross-encoder")
     parser.add_argument("--validity", action="store_true",
                         help="put replaced provisions below their replacement (needs chunks_with_validity.jsonl)")
+    parser.add_argument("--rerank-candidates", type=int, default=rerank.CANDIDATES,
+                        help="articles passed to the reranker (phase 5 experiment)")
+    parser.add_argument("--rerank-best-part", action="store_true",
+                        help="rerank only the best first-stage part of each article (phase 5 experiment)")
+    parser.add_argument("--rerank-max-length", type=int, default=rerank.MAX_LENGTH,
+                        help="reranker input length in tokens (phase 5 experiment)")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     args = parser.parse_args()
 
@@ -118,7 +127,8 @@ def main():
     questions = load_questions()
 
     start = time.perf_counter()
-    retrieve, params = build_retriever(args.retriever, args.name, chunks, args.rerank, args.validity)
+    retrieve, params = build_retriever(args.retriever, args.name, chunks, args.rerank, args.validity,
+                                       args.rerank_candidates, args.rerank_best_part, args.rerank_max_length)
     index_seconds = time.perf_counter() - start
     print(f"indexed {len(chunks)} chunks in {index_seconds:.1f} s")
 

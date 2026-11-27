@@ -1,0 +1,41 @@
+question_id,type,split,rank,recall@1,recall@5,mrr@10,old_above_gold,top3
+A03,A,dev,1,1,1,1.0,,kanun_banka_kredi:26 | yonetmelik_banka_kredi_kartlari:17 | yonetmelik_banka_kredi_kartlari:20
+A04,A,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:19 | kanun_banka_kredi:10 | yonetmelik_banka_kredi_kartlari:18
+A06,A,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:17 | kanun_banka_kredi:25
+A07,A,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:20 | yonetmelik_banka_kredi_kartlari:4 | kanun_banka_kredi:26
+A08,A,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:22 | kanun_banka_kredi:9 | kurul_29.01.2026_11367
+A09,A,dev,3,0,1,0.3333333333333333,,kanun_banka_kredi:25 | yonetmelik_banka_kredi_kartlari:18 | yonetmelik_banka_kredi_kartlari:17
+A10,A,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:22 | kanun_banka_kredi:8 | kanun_banka_kredi:3
+A13,A,dev,1,1,1,1.0,,kanun_banka_kredi:43 | yonetmelik_banka_kredi_kartlari:28 | kurul_29.01.2026_11367
+A14,A,dev,1,1,1,1.0,,yonetmelik_kredi_islemleri:12 | kurul_24.08.2023_10656 | kurul_13.02.2025_11152
+A15,A,dev,1,1,1,1.0,,kurul_29.01.2026_11365 | kurul_29.01.2026_11367 | yonetmelik_kredi_islemleri:12
+B01,B,dev,1,1,1,1.0,,kanun_banka_kredi:12 | yonetmelik_banka_kredi_kartlari:23 | yonetmelik_banka_kredi_kartlari:17
+B05,B,dev,1,1,1,1.0,,kanun_banka_kredi:26 | yonetmelik_banka_kredi_kartlari:20 | yonetmelik_banka_kredi_kartlari:17
+B06,B,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:16 | kanun_banka_kredi:45
+B07,B,dev,1,1,1,1.0,,kurul_31.07.2023_10631 | kurul_24.08.2023_10654 | kanun_banka_kredi:GEÇİCİ 4
+B08,B,dev,1,1,1,1.0,,kurul_24.08.2023_10656 | kurul_29.01.2026_11364 | kurul_13.02.2025_11152
+B09,B,dev,1,1,1,1.0,,kanun_banka_kredi:9 | kanun_banka_kredi:22 | yonetmelik_banka_kredi_kartlari:22
+B10,B,dev,1,1,1,1.0,,kurul_01.07.2021_9646 | kurul_17.12.2020_9322 | yonetmelik_banka_kredi_kartlari:GEÇİCİ 2
+B11,B,dev,1,1,1,1.0,,kurul_01.07.2021_9646 | kurul_17.12.2020_9322 | kurul_11.01.2019_8198
+B13,B,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:19 | kanun_banka_kredi:23
+B14,B,dev,2,0,1,0.5,,yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:24 | kanun_banka_kredi:GEÇİCİ 4
+C01,C,dev,1,1,1,1.0,,kanun_banka_kredi:26 | kanun_banka_kredi:3 | kanun_banka_kredi:11
+C03,C,dev,1,1,1,1.0,,kanun_banka_kredi:11 | kanun_banka_kredi:25 | yonetmelik_banka_kredi_kartlari:18
+C04,C,dev,1,1,1,1.0,,kanun_banka_kredi:12 | yonetmelik_banka_kredi_kartlari:23 | yonetmelik_banka_kredi_kartlari:17
+C05,C,dev,1,1,1,1.0,,kanun_banka_kredi:9 | yonetmelik_banka_kredi_kartlari:22 | kurul_29.01.2026_11367
+C06,C,dev,1,1,1,1.0,,kurul_01.10.2026_11581 | kurul_26.09.2024_10970 | yonetmelik_banka_kredi_kartlari:22
+C07,C,dev,1,1,1,1.0,,kurul_13.02.2025_11152 | kurul_09.06.2022_10222 | kurul_01.07.2021_9646
+C08,C,dev,1,1,1,1.0,,kurul_01.10.2026_11582 | kurul_05.12.2024_11022 | kurul_05.01.2023_10479
+C13,C,dev,1,1,1,1.0,,kanun_banka_kredi:16 | yonetmelik_banka_kredi_kartlari:17 | kanun_banka_kredi:11
+C14,C,dev,1,1,1,1.0,,yonetmelik_banka_kredi_kartlari:22 | kanun_banka_kredi:25 | yonetmelik_banka_kredi_kartlari:18
+C15,C,dev,1,1,1,1.0,,kurul_29.01.2026_11365 | kurul_01.10.2026_11581 | kurul_26.09.2024_10970
+D03,D,dev,1,1,1,1.0,0,kurul_01.10.2026_11582 | kurul_05.12.2024_11022 | kurul_05.01.2023_10479
+D05,D,dev,4,0,1,0.25,1,kurul_21.12.2021_9993 | kurul_01.10.2026_11582 | kurul_05.12.2024_11022
+D06,D,dev,1,1,1,1.0,0,kurul_06.03.2025_11158 | kurul_21.03.2024_10880 | kurul_01.07.2021_9646
+D08,D,dev,2,0,1,0.5,1,kurul_10.07.2025_11240 | kurul_29.01.2026_11366 | kurul_26.09.2024_10972
+D09,D,dev,1,1,1,1.0,0,kurul_29.01.2026_11366 | kurul_10.07.2025_11240 | kurul_26.09.2024_10972
+D10,D,dev,1,1,1,1.0,0,kurul_13.02.2025_11152 | kurul_01.07.2021_9646 | kurul_17.12.2020_9322
+D11,D,dev,1,1,1,1.0,0,kurul_01.07.2021_9646 | kurul_17.12.2020_9322 | kurul_24.08.2023_10654
+D12,D,dev,1,1,1,1.0,0,kurul_01.07.2021_9646 | kurul_17.12.2020_9322 | yonetmelik_banka_kredi_kartlari:GEÇİCİ 2
+D13,D,dev,1,1,1,1.0,0,kurul_24.08.2023_10654 | kurul_31.07.2023_10631 | yonetmelik_banka_kredi_kartlari:22
+D15,D,dev,10,0,0,0.1,1,yonetmelik_banka_kredi_kartlari:GEÇİCİ 2 | kanun_banka_kredi:GEÇİCİ 4 | kurul_01.07.2021_9646

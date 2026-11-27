@@ -21,3 +21,26 @@ Every combination of the three changes is measured: 7 settings plus the full pip
 **Test split:** only the chosen setting is scored on test, once, and added next to the phase 3 test table as the serving configuration. The choice is made on dev only.
 
 **Phase 4 results** were measured with the sources of the full pipeline. They are not re-run; the README states which retrieval setting the service uses and how its retrieval numbers differ.
+
+## Results on dev (phase 5)
+
+All 8 settings on the dev split (40 scored questions), local CPU, 10 threads. Run files: `eval/runs/serving_c<candidates>_<all|best>_<max_length>.jsonl`.
+
+| Setting | recall@1 | MRR@10 | old_above_gold | p95 latency (s) |
+|---------|----------|--------|----------------|-----------------|
+| c20_all_512 (full pipeline) | 0.825 | 0.885 | 0.100 | 33.2 |
+| c20_all_256 | 0.875 | 0.915 | 0.300 | 17.3 |
+| c20_best_512 | 0.825 | 0.885 | 0.100 | 19.0 |
+| c20_best_256 | 0.875 | 0.915 | 0.300 | 9.9 |
+| c10_all_512 | 0.825 | 0.888 | 0.100 | 21.7 |
+| c10_all_256 | 0.875 | 0.917 | 0.300 | 11.9 |
+| c10_best_512 | 0.825 | 0.888 | 0.100 | 10.5 |
+| **c10_best_256** | 0.875 | 0.917 | 0.300 | **5.3** |
+
+**Choice:** every setting is within 0.02 of the full pipeline's MRR@10, so the rule picks the lowest p95: **c10_best_256** (10 candidates, best part only, `max_length` 256), about 6× faster than the full pipeline.
+
+**Known trade-off: validity ranking.** With `max_length` 256, `old_above_gold` on dev rises from 0.100 to 0.300 (2 more of 10 type D questions):
+- D05: the old decision 9993 moves to rank 1, the gold article falls from rank 3 to 4.
+- D08: the gold article moves up from rank 3 to 2, but an old decision is now above it.
+
+Almost all of the difference comes from `max_length`; 10 candidates and the best part only barely change the ranking. In both questions the gold article stays in the top 5 sources, so the answering model still sees the old and the new provision with their status lines (in phase 4 it chose the provision in force in every type D answer). Kaan kept the selection rule as fixed before the results were seen, rather than adding a validity condition after seeing them; the README reports this trade-off.
