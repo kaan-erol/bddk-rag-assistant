@@ -74,28 +74,42 @@ def status_line(chunk, chunks_by_id):
     return "Durum: yürürlükte"
 
 
-def build_sources(chunk_ids, chunks_by_id, chunk_article, parts_of):
-    """Return the numbered source block for the top N_SOURCES articles of a ranking."""
+def top_sources(chunk_ids, chunks_by_id, chunk_article, parts_of):
+    """Return [{"name", "status", "text"}] for the top N_SOURCES articles of a ranking, best first."""
     articles = []
     for chunk_id in chunk_ids:
         article = chunk_article[chunk_id]
         if article not in articles:
             articles.append(article)
-    blocks = []
-    for number, article in enumerate(articles[:N_SOURCES], start=1):
+    sources = []
+    for article in articles[:N_SOURCES]:
         parts = [chunks_by_id[c] for c in parts_of[article]]
         body = "\n".join(part["text"].split("\n", 1)[1] for part in parts)  # drop each part's header line
-        blocks.append(f"[{number}] {source_name(parts[0])}\n{status_line(parts[0], chunks_by_id)}\n{body}")
-    return "\n\n".join(blocks)
+        sources.append({"name": source_name(parts[0]), "status": status_line(parts[0], chunks_by_id), "text": body})
+    return sources
 
 
-def generate(client, question, sources):
-    """Ask the model; return the parsed JSON answer plus token usage."""
+def build_sources(chunk_ids, chunks_by_id, chunk_article, parts_of):
+    """Return the numbered source block for the top N_SOURCES articles of a ranking."""
+    sources = top_sources(chunk_ids, chunks_by_id, chunk_article, parts_of)
+    return "\n\n".join(f"[{number}] {s['name']}\n{s['status']}\n{s['text']}"
+                       for number, s in enumerate(sources, start=1))
+
+
+def generate(client, question, sources, as_of=None):
+    """Ask the model; return the parsed JSON answer plus token usage.
+
+    as_of (e.g. "15.11.2026") tells the model the date the sources are current as of.
+    Only the API passes it; phase 4 was measured without it (docs/serving_rules.md).
+    """
+    content = f"Kaynaklar:\n\n{sources}\n\nSoru: {question}"
+    if as_of:
+        content = f"Kaynaklar {as_of} itibarıyla günceldir.\n\n" + content
     response = client.messages.create(
         model=MODEL,
         max_tokens=MAX_TOKENS,
         system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": f"Kaynaklar:\n\n{sources}\n\nSoru: {question}"}],
+        messages=[{"role": "user", "content": content}],
         output_config={"format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
     )
     if response.stop_reason != "end_turn":  # refusal or max_tokens: no valid JSON to read

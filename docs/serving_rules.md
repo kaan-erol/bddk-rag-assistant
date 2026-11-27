@@ -57,3 +57,13 @@ The chosen setting scored once on the test split (20 scored questions), next to 
 - MRR@10 is 0.027 lower on test (on dev it was 0.032 higher): the dev gain did not carry over, which is expected with 20 test questions.
 - Changed ranks: A02 falls from 1 to 10 (the only large loss), C10 from 1 to 2; C09 rises from 3 to 1, and C12 enters the top 5 (rank 5, missing before).
 - recall@5, which decides what the answering model sees, is the same (0.900), and no old provision is ranked above the gold article on test.
+
+## The `/ask` endpoint (phase 5)
+
+Decided by Kaan before the API code was written.
+
+- **Retrieval:** the setting chosen above (c10_best_256), built by the same `src/pipeline.py` code as the experiments. The chunks are embedded into pgvector again at every start (about a minute): simple, and the corpus is small and fixed. Reusing an existing table is future work.
+- **As-of date:** the user message starts with "Kaynaklar 15.11.2026 itibarıyla günceldir." The validity statuses are computed as of that date, so the model can say what holds "now" without contradicting them. Phase 4 was measured without this line; the README states the difference.
+- **Refusal format:** when the model sets `answerable` to false but leaves out the fixed sentence (the E10 case in `docs/generation_rules.md`), the service adds it to the start of the answer. The model's short note on what the sources do cover is kept.
+- **Response:** `answer`, `answerable`, all 5 sources the model received (number, name, status line, text, `cited`) and latency (`retrieval_ms`, `generation_ms`, `total_ms`).
+- **One question at a time:** retrieval uses one database connection and one reranker, so a lock lets only one request retrieve at a time. Enough for a demo; scaling, authentication and rate limits are future work.
